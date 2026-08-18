@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC Virtual</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,sans-serif;
+    overflow:hidden;
+    background:#0879d1;
+    height:100vh;
+    user-select:none;
+}
+
+.desktop{
+    width:100vw;
+    height:100vh;
+    position:relative;
+    background:
+      linear-gradient(rgba(0,100,190,.25),rgba(0,40,100,.35)),
+      radial-gradient(circle at 50% 40%,#35a9ed,#0756a4 70%);
+}
+
+/* ÍCONES */
+.icons{
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+    width:100px;
+}
+
+.icon{
+    width:75px;
+    color:white;
+    text-align:center;
+    cursor:pointer;
+    text-shadow:1px 1px 3px #000;
+    font-size:13px;
+}
+
+.icon .emoji{
+    font-size:40px;
+    display:block;
+    margin-bottom:5px;
+}
+
+/* BARRA */
+.taskbar{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:55px;
+    background:rgba(15,15,20,.92);
+    display:flex;
+    align-items:center;
+    padding:0 12px;
+    gap:10px;
+    color:white;
+}
+
+.start{
+    font-size:27px;
+    cursor:pointer;
+    width:45px;
+    text-align:center;
+}
+
+.search{
+    background:#292930;
+    border:0;
+    border-radius:7px;
+    height:38px;
+    width:220px;
+    color:white;
+    padding:0 12px;
+}
+
+.time{
+    margin-left:auto;
+    padding-right:10px;
+}
+
+/* MENU */
+.startmenu{
+    position:absolute;
+    bottom:60px;
+    left:10px;
+    width:330px;
+    background:rgba(25,25,30,.97);
+    color:white;
+    border-radius:10px;
+    padding:18px;
+    display:none;
+    box-shadow:0 5px 30px #000;
+}
+
+.startmenu h2{margin-bottom:15px}
+
+.apps{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.appbtn{
+    padding:15px;
+    background:#33343b;
+    border:0;
+    color:white;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.appbtn:hover{background:#444650}
+
+/* JANELAS */
+.window{
+    position:absolute;
+    width:650px;
+    height:430px;
+    left:50%;
+    top:45%;
+    transform:translate(-50%,-50%);
+    background:#f4f4f4;
+    border-radius:10px;
+    box-shadow:0 10px 40px #0008;
+    overflow:hidden;
+    display:none;
+}
+
+.titlebar{
+    height:42px;
+    background:#202126;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding-left:15px;
+    cursor:move;
+}
+
+.titlebar span{flex:1}
+
+.close{
+    width:45px;
+    height:42px;
+    border:0;
+    background:#d93636;
+    color:white;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.content{
+    height:calc(100% - 42px);
+    padding:20px;
+    color:#222;
+    overflow:auto;
+}
+
+/* EXPLORADOR */
+.files{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.file{
+    text-align:center;
+    padding:15px;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+.file:hover{background:#ddd}
+
+.file div{font-size:45px}
+
+/* NOTAS */
+textarea{
+    width:100%;
+    height:100%;
+    resize:none;
+    border:0;
+    outline:0;
+    font-size:18px;
+    padding:10px;
+}
+
+/* CALCULADORA */
+.calculator{
+    width:280px;
+    margin:auto;
+}
+
+.display{
+    width:100%;
+    height:55px;
+    font-size:25px;
+    padding:10px;
+    text-align:right;
+    margin-bottom:10px;
+}
+
+.keys{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+}
+
+.keys button{
+    height:55px;
+    border:0;
+    border-radius:6px;
+    background:#ddd;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.keys button:hover{background:#bbb}
+
+/* NAVEGADOR */
+.url{
+    display:flex;
+    gap:8px;
+    margin-bottom:15px;
+}
+
+.url input{
+    flex:1;
+    padding:12px;
+    border:1px solid #bbb;
+    border-radius:6px;
+}
+
+.url button{
+    padding:10px 18px;
+    border:0;
+    border-radius:6px;
+    background:#1877d2;
+    color:white;
+}
+
+.browser{
+    width:100%;
+    height:310px;
+    border:1px solid #aaa;
+}
+
+/* CONFIG */
+.setting{
+    padding:15px;
+    background:white;
+    margin-bottom:10px;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="desktop">
+
+    <div class="icons">
+
+        <div class="icon" ondblclick="openWindow('files')">
+            <span class="emoji">📁</span>
+            Arquivos
+        </div>
+
+        <div class="icon" ondblclick="openWindow('browser')">
+            <span class="emoji">🌐</span>
+            Navegador
+        </div>
+
+        <div class="icon" ondblclick="openWindow('notes')">
+            <span class="emoji">📝</span>
+            Notas
+        </div>
+
+        <div class="icon" ondblclick="openWindow('calc')">
+            <span class="emoji">🧮</span>
+            Calculadora
+        </div>
+
+        <div class="icon" ondblclick="openWindow('settings')">
+            <span class="emoji">⚙️</span>
+            Configurações
+        </div>
+
+    </div>
+
+    <!-- MENU INICIAR -->
+    <div class="startmenu" id="startmenu">
+        <h2>🖥️ PC Virtual</h2>
+
+        <div class="apps">
+            <button class="appbtn" onclick="openWindow('files')">📁 Arquivos</button>
+            <button class="appbtn" onclick="openWindow('browser')">🌐 Navegador</button>
+            <button class="appbtn" onclick="openWindow('notes')">📝 Notas</button>
+            <button class="appbtn" onclick="openWindow('calc')">🧮 Calculadora</button>
+            <button class="appbtn" onclick="openWindow('settings')">⚙️ Configurações</button>
+        </div>
+    </div>
+
+    <!-- ARQUIVOS -->
+    <div class="window" id="files">
+        <div class="titlebar">
+            <span>📁 Explorador de Arquivos</span>
+            <button class="close" onclick="closeWindow('files')">×</button>
+        </div>
+
+        <div class="content">
+            <div class="files">
+
+                <div class="file">
+                    <div>📁</div>
+                    Documentos
+                </div>
+
+                <div class="file">
+                    <div>📁</div>
+                    Downloads
+                </div>
+
+                <div class="file">
+                    <div>🖼️</div>
+                    Imagens
+                </div>
+
+                <div class="file">
+                    <div>🎵</div>
+                    Música
+                </div>
+
+                <div class="file">
+                    <div>🎮</div>
+                    Jogos
+                </div>
+
+                <div class="file">
+                    <div>🗑️</div>
+                    Lixeira
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTAS -->
+    <div class="window" id="notes">
+        <div class="titlebar">
+            <span>📝 Bloco de Notas</span>
+            <button class="close" onclick="closeWindow('notes')">×</button>
+        </div>
+
+        <div class="content" style="padding:0">
+            <textarea id="notepad" placeholder="Digite alguma coisa..."></textarea>
+        </div>
+    </div>
+
+    <!-- CALCULADORA -->
+    <div class="window" id="calc">
+        <div class="titlebar">
+            <span>🧮 Calculadora</span>
+            <button class="close" onclick="closeWindow('calc')">×</button>
+        </div>
+
+        <div class="content">
+            <div class="calculator">
+
+                <input class="display" id="display" readonly>
+
+                <div class="keys">
+                    <button onclick="clearCalc()">C</button>
+                    <button onclick="add('/')">÷</button>
+                    <button onclick="add('*')">×</button>
+                    <button onclick="add('-')">−</button>
+
+                    <button onclick="add('7')">7</button>
+                    <button onclick="add('8')">8</button>
+                    <button onclick="add('9')">9</button>
+                    <button onclick="add('+')">+</button>
+
+                    <button onclick="add('4')">4</button>
+                    <button onclick="add('5')">5</button>
+                    <button onclick="add('6')">6</button>
+                    <button onclick="calculate()">=</button>
+
+                    <button onclick="add('1')">1</button>
+                    <button onclick="add('2')">2</button>
+                    <button onclick="add('3')">3</button>
+                    <button onclick="add('0')">0</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGADOR -->
+    <div class="window" id="browser">
+        <div class="titlebar">
+            <span>🌐 Navegador</span>
+            <button class="close" onclick="closeWindow('browser')">×</button>
+        </div>
+
+        <div class="content">
+
+            <div class="url">
+                <input id="url" placeholder="Digite um site...">
+                <button onclick="goSite()">Ir</button>
+            </div>
+
+            <iframe class="browser" id="frame"></iframe>
+
+        </div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div class="window" id="settings">
+
+        <div class="titlebar">
+            <span>⚙️ Configurações</span>
+            <button class="close" onclick="closeWindow('settings')">×</button>
+        </div>
+
+        <div class="content">
+
+            <div class="setting">
+                <h3>🖥️ PC Virtual</h3>
+                <p>Versão 1.0</p>
+            </div>
+
+            <div class="setting">
+                <h3>💾 Armazenamento</h3>
+                <p>128 GB virtual</p>
+            </div>
+
+            <div class="setting">
+                <h3>🧠 Memória RAM</h3>
+                <p>8 GB virtual</p>
+            </div>
+
+            <div class="setting">
+                <h3>🌐 Internet</h3>
+                <p>Conectado</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BARRA -->
+    <div class="taskbar">
+
+        <div class="start" onclick="toggleStart()">⊞</div>
+
+        <input class="search" placeholder="Pesquisar">
+
+        <div class="time" id="time"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+function openWindow(id){
+    document.getElementById(id).style.display="block";
+    document.getElementById("startmenu").style.display="none";
+}
+
+function closeWindow(id){
+    document.getElementById(id).style.display="none";
+}
+
+function toggleStart(){
+    let menu=document.getElementById("startmenu");
+
+    menu.style.display =
+        menu.style.display==="block" ? "none" : "block";
+}
+
+/* RELÓGIO */
+function updateTime(){
+    let d=new Date();
+
+    document.getElementById("time").innerText =
+        d.toLocaleTimeString("pt-BR",{
+            hour:"2-digit",
+            minute:"2-digit"
+        });
+}
+
+setInterval(updateTime,1000);
+updateTime();
+
+/* CALCULADORA */
+function add(value){
+    document.getElementById("display").value += value;
+}
+
+function clearCalc(){
+    document.getElementById("display").value="";
+}
+
+function calculate(){
+    try{
+        document.getElementById("display").value =
+            Function("return "+document.getElementById("display").value)();
+    }catch{
+        document.getElementById("display").value="Erro";
+    }
+}
+
+/* NAVEGADOR */
+function goSite(){
+
+    let url=document.getElementById("url").value.trim();
+
+    if(!url) return;
+
+    if(!url.startsWith("http")){
+        url="https://"+url;
+    }
+
+    document.getElementById("frame").src=url;
+}
+
+/* SALVAR NOTAS */
+let notes=document.getElementById("notepad");
+
+notes.value=localStorage.getItem("notes") || "";
+
+notes.addEventListener("input",()=>{
+    localStorage.setItem("notes",notes.value);
+});
+
+</script>
+
+</body>
+</html>
